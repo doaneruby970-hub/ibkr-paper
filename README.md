@@ -1,25 +1,25 @@
 # IBKR Paper Trading
 
-基于 ib_insync 的 Interactive Brokers 模拟盘（纸交易）Python 自动化脚本集合。
+A collection of Python automation scripts for Interactive Brokers paper trading using ib_insync.
 
-## 功能特性
+## Features
 
-- **TWS 连接测试** — 验证本机与 TWS 模拟盘 API（端口 7497）的连通性，读取账户净资产和服务器时间
-- **市价单下单** — 对指定美股（默认 AAPL）提交市价买入单，实时监控订单状态直至成交
-- **交易监控机器人** — 长时间运行的自动化脚本，包含以下能力：
-  - 自动检测美国东部交易时段（04:00–20:00 ET），周末自动待机
-  - 断线自动重连
-  - 每日交易状态自动重置
-  - 实时获取标的最新报价
-  - 可扩展的交易策略框架（当前为价格阈值触发买入的演示逻辑）
+- **TWS Connection Test** — Verify connectivity to the TWS paper trading API (port 7497) on the local machine; read account net liquidation value and server time
+- **Market Order Placement** — Submit a market buy order for a specified US stock (default: AAPL) and monitor order status in real time until filled
+- **Trading Monitor Bot** — A long-running automation script with the following capabilities:
+  - Auto-detection of US Eastern trading hours (04:00–20:00 ET); weekends automatically enter standby
+  - Auto-reconnect on disconnection
+  - Daily trading status auto-reset
+  - Real-time latest quote retrieval for the symbol
+  - Extensible trading strategy framework (currently a demo logic that triggers a buy when the price crosses a threshold)
 
-## 环境要求
+## Requirements
 
 - Python 3.7+
-- Interactive Brokers TWS（Trader Workstation）或 IB Gateway 已安装并登录模拟盘账户
-- TWS API 设置中启用套接字连接，并确认端口为 7497
+- Interactive Brokers TWS (Trader Workstation) or IB Gateway installed and logged into a paper trading account
+- Enable socket connections in TWS API settings and confirm the port is 7497
 
-## 安装
+## Installation
 
 ```bash
 git clone https://github.com/your-org/ibkr-paper.git
@@ -27,56 +27,56 @@ cd ibkr-paper
 pip install ib_insync pytz
 ```
 
-## 配置
+## Configuration
 
-在 TWS 中完成以下设置（File → Global Configuration → API → Settings）：
+In TWS, complete the following settings (File → Global Configuration → API → Settings):
 
-1. 勾选 **Enable ActiveX and Socket Clients**
-2. 确认 **Socket Port** 为 `7497`（模拟盘默认端口；实盘为 `7496`）
-3. 勾选 **Allow connections from localhost only**（推荐，安全）
-4. 如需调试，可勾选 **Include market data in API log**
+1. Check **Enable ActiveX and Socket Clients**
+2. Confirm **Socket Port** is `7497` (paper trading default; live trading uses `7496`)
+3. Check **Allow connections from localhost only** (recommended for security)
+4. For debugging, optionally check **Include market data in API log**
 
-脚本无需 `.env` 文件，所有配置直接硬编码在脚本中：
-- 连接地址：`127.0.0.1`
-- 端口：`7497`
-- 标的：`AAPL`
-- 交易所路由：`SMART`
-- 货币：`USD`
+The scripts do not require a `.env` file; all configuration is hardcoded directly in the scripts:
+- Connection address: `127.0.0.1`
+- Port: `7497`
+- Symbol: `AAPL`
+- Exchange route: `SMART`
+- Currency: `USD`
 
-如需修改标的或参数，直接编辑对应脚本中的变量即可。
+To change the symbol or parameters, simply edit the corresponding variables in the script.
 
-## 使用方式
+## Usage
 
-**1. 连接测试**
+**1. Connection Test**
 
-确认 TWS 已启动并登录模拟盘后运行：
+Ensure TWS is running and logged into the paper trading account, then run:
 
 ```bash
 python connect_test.py
 ```
 
-成功时会输出账户净资产（NetLiquidation）和服务器当前时间。
+On success, outputs the account net liquidation value (NetLiquidation) and current server time.
 
-**2. 下市价单**
+**2. Place a Market Order**
 
 ```bash
 python place_order.py
 ```
 
-以市价买入 1 股 AAPL，控制台实时打印订单状态（PendingSubmit → Submitted → Filled）。
+Buys 1 share of AAPL at market price. Order status is printed to the console in real time (PendingSubmit → Submitted → Filled).
 
-**3. 运行监控机器人**
+**3. Run the Monitor Bot**
 
 ```bash
 python limit_order_test.py
 ```
 
-进入无限循环监控模式。交易时段内每 10 秒检查一次价格，休市时段每 5 秒输出待机状态。按 `Ctrl+C` 停止。
+Enters an infinite-loop monitoring mode. During trading hours, checks the price every 10 seconds; outside trading hours, outputs standby status every 5 seconds. Press `Ctrl+C` to stop.
 
-## 注意事项
+## Notes
 
-- 所有脚本均连接模拟盘端口 **7497**。实盘交易请改用端口 7496，并充分测试后再切换
-- `clientId` 在每个脚本中已硬编码为不同值（0、1、2），避免同一 TWS 会话中同时运行多个脚本时发生冲突
-- `limit_order_test.py` 文件名虽有 "limit_order" 字样，但当前代码中的下单逻辑被注释掉了，实际为一个可扩展的交易监控框架；策略核心在 `execute_trade_logic()` 函数中，替换该函数即可接入自定义策略
-- 非美国东部交易时段运行 `limit_order_test.py` 会持续输出 `💤 待机中` 日志，属正常行为
-- 本项目不包含 `requirements.txt`，依赖仅 `ib_insync` 和 `pytz` 两个第三方包
+- All scripts connect to the paper trading port **7497**. For live trading, switch to port 7496 and test thoroughly before going live
+- `clientId` is hardcoded to different values (0, 1, 2) in each script to avoid conflicts when running multiple scripts in the same TWS session
+- Despite the filename "limit_order_test", the order placement logic in `limit_order_test.py` is currently commented out; the script is actually an extensible trading monitor framework. The strategy core is in the `execute_trade_logic()` function — replace that function to plug in your own strategy
+- Running `limit_order_test.py` outside US Eastern trading hours will continuously output `💤 待机中` (standby) log messages; this is normal behavior
+- This project does not include a `requirements.txt`; the only two third-party dependencies are `ib_insync` and `pytz`
